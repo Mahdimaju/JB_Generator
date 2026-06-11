@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Prompt Generator - Interactive Tool</title>
+    <style>
+        /* CSS Reset & Variabel Global */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #e0e7ff;
+            --secondary: #0f172a;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --border-focus: #818cf8;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 1rem;
+            min-height: 100vh;
+        }
+
+        /* Container Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 0;
+        }
+
+        /* Header Styling */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding: 1rem;
+        }
+
+        header .logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: white;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+        }
+
+        header .logo svg {
+            width: 30px;
+            height: 30px;
+            fill: currentColor;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--secondary);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Grid Utama: Form vs Output Workspace */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (min-width: 1024px) {
+            .app-grid {
+                grid-template-columns: 1.1fr 0.9fr;
+            }
+        }
+
+        /* Desain Card & Form */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            padding: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0.75rem;
+        }
+
+        .card-title svg {
+            width: 22px;
+            height: 22px;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Form Inputs */
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background-color: #f8fafc;
+            color: var(--secondary);
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Checkbox Layout & Custom Styling */
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .checkbox-container:hover {
+            border-color: var(--border-focus);
+            background-color: #f5f7ff;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 0.15rem;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-container.disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            background-color: #f1f5f9;
+        }
+
+        .checkbox-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .checkbox-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .checkbox-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Conditional Rendering Inputs */
+        .conditional-field {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, margin 0.3s ease;
+            margin-top: 0;
+            border-left: 3px solid var(--primary);
+            padding-left: 1rem;
+        }
+
+        .conditional-field.show {
+            max-height: 120px;
+            opacity: 1;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Helper Text / Feedback styling */
+        .error-message {
+            color: #ef4444;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        /* Buttons Style */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.875rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-hover), #4f46e5);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        /* Area Output / Code Editor Workspace (Dark Mode) */
+        .output-workspace {
+            display: flex;
+            flex-direction: column;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            position: sticky;
+            top: 2rem;
+        }
+
+        .workspace-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.875rem 1.25rem;
+            background-color: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        .workspace-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .workspace-title svg {
+            width: 16px;
+            height: 16px;
+            color: #38bdf8;
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .window-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background-color: #ef4444; }
+        .dot-yellow { background-color: #f59e0b; }
+        .dot-green { background-color: #10b981; }
+
+        .workspace-body {
+            position: relative;
+            padding: 1.25rem;
+            flex-grow: 1;
+        }
+
+        .prompt-preview {
+            width: 100%;
+            height: 380px;
+            background-color: transparent;
+            border: none;
+            color: #e2e8f0;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            padding-right: 0.5rem;
+        }
+
+        .prompt-preview::placeholder {
+            color: #475569;
+            font-style: italic;
+        }
+
+        /* Scrollbar styling untuk textarea */
+        .prompt-preview::-webkit-scrollbar {
+            width: 8px;
+        }
+        .prompt-preview::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .prompt-preview::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        .prompt-preview::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .workspace-footer {
+            padding: 1rem 1.25rem;
+            background-color: #0f172a;
+            border-top: 1px solid #1e293b;
+        }
+
+        .btn-copy {
+            background-color: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            box-shadow: none;
+            margin-top: 0;
+        }
+
+        .btn-copy:hover {
+            background-color: #334155;
+            border-color: #475569;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            z-index: 1000;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Animasi Flash Focus */
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+
+        .flash-highlight {
+            animation: pulse-border 1.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20,8H4V6H20V8M20,18H4V12H20V18M20,4H4C2.89,4 2,4.89 2,6V18C2,19.1 2.9,20 4,20H20C21.1,20 22,19.1 22,18V6C22,4.89 21.1,4 20,4M9.5,16.5L13,15L9.5,13.5V16.5M14.5,16.5L18,15L14.5,13.5V16.5Z" />
+                </svg>
+            </div>
+            <h1>Prompt Generator Toko Online</h1>
+            <p>Hasilkan prompt web e-commerce satu halaman instan dan profesional untuk disalin langsung ke ChatGPT atau Claude.</p>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <div class="app-grid">
+            
+            <!-- Left Column: Form Card -->
+            <div class="card">
+                <div class="card-title">
+                    <svg viewBox="0 0 24 24"><path d="M19,3H14.82C14.4,1.84 13.3,1 12,1C10.7,1 9.6,1.84 9.18,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M12,3A1,1 0 0,1 13,4A1,1 0 0,1 12,5A1,1 0 0,1 11,4A1,1 0 0,1 12,3M10,17L5,12L6.41,10.59L10,14.17L17.59,6.58L19,8L10,17Z" /></svg>
+                    Informasi Toko Online Anda
+                </div>
+
+                <form id="prompt-form" onsubmit="event.preventDefault();">
+                    
+                    <!-- 1. Nama Toko -->
+                    <div class="form-group">
+                        <label for="brand-name">Nama Toko / Brand <span style="color: #ef4444;">*</span></label>
+                        <input type="text" id="brand-name" placeholder="Contoh: Hijab Premium Co" required>
+                        <span class="error-message" id="error-brand-name">Nama Toko wajib diisi!</span>
+                    </div>
+
+                    <!-- 2. Niche Kategori -->
+                    <div class="form-group">
+                        <label for="niche-category">Kategori / Niche Produk <span style="color: #ef4444;">*</span></label>
+                        <input type="text" id="niche-category" placeholder="Contoh: Fashion Muslimah, Gadget Mini, Kuliner Sehat" required>
+                        <span class="error-message" id="error-niche-category">Kategori produk wajib diisi!</span>
+                    </div>
+
+                    <!-- 3. Slogan & Deskripsi -->
+                    <div class="form-group">
+                        <label for="brand-description">Slogan & Deskripsi Singkat Toko <span style="color: #ef4444;">*</span></label>
+                        <textarea id="brand-description" placeholder="Contoh: Menyediakan busana muslimah elegan dengan bahan premium yang adem untuk kenyamanan harian Anda." required></textarea>
+                        <span class="error-message" id="error-brand-description">Slogan & deskripsi wajib diisi!</span>
+                    </div>
+
+                    <!-- 4. Keunggulan Toko -->
+                    <div class="form-group">
+                        <label for="unique-selling">Keunggulan Utama Toko <span style="color: #ef4444;">*</span></label>
+                        <input type="text" id="unique-selling" placeholder="Contoh: Gratis Ongkir Se-Indonesia, Garansi Retur 7 Hari, Bahan 100% Cotton" required>
+                        <span class="error-message" id="error-unique-selling">Keunggulan utama toko wajib diisi!</span>
+                    </div>
+
+                    <!-- 5. Tema Warna -->
+                    <div class="form-group">
+                        <label for="theme-color">Tema Warna Website</label>
+                        <select id="theme-color">
+                            <option value="Modern Blue (Perpaduan warna Biru Elektrik & Putih yang memberi kesan terpercaya, profesional, dan bersih)">Modern Blue (Biru & Putih)</option>
+                            <option value="Elegant Luxury (Perpaduan warna Hitam Pekat & Emas berkilau yang memberikan nuansa berkelas tinggi, premium, dan eksklusif)">Elegant Luxury (Hitam & Emas)</option>
+                            <option value="Eco Green (Perpaduan warna Hijau Sage lembut & Krem alami yang memberikan atmosfer natural, organik, dan menenangkan)">Eco Green (Hijau Sage & Krem)</option>
+                            <option value="Soft Pastel (Perpaduan warna Merah Muda Pastel & Ungu Lavender lembut yang memancarkan estetika muda, ceria, dan bersahabat)">Soft Pastel (Pink & Ungu)</option>
+                            <option value="Dark Mode / Moody (Perpaduan warna Abu-abu gelap & Hitam bertekstur modern dengan aksen putih kontras untuk nuansa tech dan minimalis)">Dark Mode / Moody (Hitam & Abu-abu)</option>
+                        </select>
+                    </div>
+
+                    <!-- 6. Gaya Visual -->
+                    <div class="form-group">
+                        <label for="visual-style">Gaya Visual Website</label>
+                        <select id="visual-style">
+                            <option value="Minimalis & Bersih (Memaksimalkan whitespace, font sans-serif tipis, elemen minimal, sangat fokus pada foto produk)">Minimalis & Bersih</option>
+                            <option value="Futuristik & Modern (Sudut melengkung, gradien halus, bayangan melayang/soft shadow, dan efek mikro-interaksi yang modern)">Futuristik & Modern</option>
+                            <option value="Klasik & Vintage (Tipografi serif klasik, borders artistik tipis, warna latar belakang lembut untuk nuansa nostalgia/handmade)">Klasik & Vintage</option>
+                            <option value="Ceria & Colorful (Palet warna bersemangat, ikon menyenangkan, desain tombol pop-up, sangat cocok untuk pasar kasual/anak muda)">Ceria & Colorful</option>
+                        </select>
+                    </div>
+
+                    <!-- 7. Fitur Tambahan (Checkbox) -->
+                    <div class="form-group">
+                        <label>Elemen & Fitur Tambahan Website</label>
+                        
+                        <!-- 7a. Hero Banner -->
+                        <div class="checkbox-wrapper">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-hero" onchange="toggleCondition('hero-banner-cond', this)">
+                                <div class="checkbox-info">
+                                    <span class="checkbox-label">Hero Banner Gambar Utama</span>
+                                    <span class="checkbox-desc">Gunakan foto kustom dari Google Drive untuk visual pembuka website</span>
+                                </div>
+                            </label>
+                            <div id="hero-banner-cond" class="conditional-field">
+                                <label for="gdrive-id">ID / Tautan Google Drive Gambar Banner:</label>
+                                <input type="text" id="gdrive-id" placeholder="Masukkan ID atau Link Sharing Google Drive Anda">
+                            </div>
+                        </div>
+
+                        <!-- 7b. Countdown Flash Sale -->
+                        <div class="checkbox-wrapper">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-countdown" onchange="toggleCondition('countdown-cond', this)">
+                                <div class="checkbox-info">
+                                    <span class="checkbox-label">Countdown Flash Sale</span>
+                                    <span class="checkbox-desc">Hadirkan fitur hitung mundur untuk meningkatkan konversi (urgency)</span>
+                                </div>
+                            </label>
+                            <div id="countdown-cond" class="conditional-field">
+                                <label for="countdown-duration">Durasi Waktu Flash Sale:</label>
+                                <input type="text" id="countdown-duration" placeholder="Contoh: 2 jam, 24 jam, atau tanggal spesifik">
+                            </div>
+                        </div>
+
+                        <!-- 7c. Order WhatsApp -->
+                        <div class="checkbox-wrapper">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="chk-wa" onchange="toggleCondition('wa-cond', this)">
+                                <div class="checkbox-info">
+                                    <span class="checkbox-label">Tombol Pemesanan via WhatsApp</span>
+                                    <span class="checkbox-desc">Integrasikan checkout langsung terkirim berupa teks rapi ke nomor WA</span>
+                                </div>
+                            </label>
+                            <div id="wa-cond" class="conditional-field">
+                                <label for="wa-number">Nomor WhatsApp Pengelola (Gunakan kode negara, contoh: 628123456789):</label>
+                                <input type="text" id="wa-number" placeholder="Contoh: 62812XXXXXX">
+                            </div>
+                        </div>
+
+                        <!-- 7d. Review -->
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="chk-reviews">
+                            <div class="checkbox-info">
+                                <span class="checkbox-label">Seksi Review / Testimoni Pelanggan</span>
+                                <span class="checkbox-desc">Tampilkan ulasan positif dan bintang dari pembeli terdahulu</span>
+                            </div>
+                        </label>
+
+                        <!-- 7e. Filter Kategori -->
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="chk-filter">
+                            <div class="checkbox-info">
+                                <span class="checkbox-label">Filter Kategori Produk</span>
+                                <span class="checkbox-desc">Membuat pengunjung dapat memfilter produk berdasarkan kategori</span>
+                            </div>
+                        </label>
+
+                        <!-- 7f. Keranjang (Wajib) -->
+                        <label class="checkbox-container disabled">
+                            <input type="checkbox" checked disabled>
+                            <div class="checkbox-info">
+                                <span class="checkbox-label">Keranjang Belanja & Checkout (Sistem Utama)</span>
+                                <span class="checkbox-desc">Sistem kalkulator keranjang belanja real-time beserta form checkout (Wajib)</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Button Generate -->
+                    <button type="button" class="btn btn-primary" onclick="generatePrompt()">
+                        <svg style="width:20px;height:20px" viewBox="0 0 24 24"><path fill="currentColor" d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M11,17V16H9V14H11V13H9V11H11V10H9V8H11V7H13V8H15V10H13V11H15V13H13V14H15V16H13V17H11Z" /></svg>
+                        Generate Prompt Siap Pakai
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column: Interactive Output Space -->
+            <div class="output-workspace" id="workspace-container">
+                <div class="workspace-header">
+                    <div class="workspace-title">
+                        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.89,3L14.85,3.4L11.11,21L9.15,20.6L12.89,3M19.59,12L16,8.41V5.58L22.42,12L16,18.41V15.58L19.59,12M1.58,12L8,5.58V8.41L4.41,12L8,15.58V18.41L1.58,12Z" /></svg>
+                        Generated Prompt Arena
+                    </div>
+                    <div class="window-dots">
+                        <span class="window-dot dot-red"></span>
+                        <span class="window-dot dot-yellow"></span>
+                        <span class="window-dot dot-green"></span>
+                    </div>
+                </div>
+                
+                <div class="workspace-body">
+                    <textarea class="prompt-preview" id="prompt-output" readonly placeholder="// Isi formulir di sebelah kiri dan klik tombol 'Generate Prompt Siap Pakai' untuk menghasilkan instruksi AI super detail di sini..."></textarea>
+                </div>
+
+                <div class="workspace-footer">
+                    <button class="btn btn-copy" onclick="copyPrompt()">
+                        <svg style="width:20px;height:20px" viewBox="0 0 24 24"><path fill="currentColor" d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z" /></svg>
+                        Salin Prompt
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <svg style="width:20px;height:20px" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z" /></svg>
+        Prompt berhasil disalin ke Clipboard!
+    </div>
+
+    <script>
+        // Logika Untuk Menampilkan/Menyembunyikan Input Kondisional Secara Halus
+        function toggleCondition(fieldId, checkbox) {
+            const field = document.getElementById(fieldId);
+            if (checkbox.checked) {
+                field.classList.add('show');
+                // Mengarahkan fokus langsung ke input kondisional yang aktif
+                const input = field.querySelector('input');
+                if (input) setTimeout(() => input.focus(), 150);
+            } else {
+                field.classList.remove('show');
+            }
+        }
+
+        // Fungsi Ekstraksi ID Google Drive yang cerdas
+        function extractGoogleDriveId(input) {
+            if (!input) return 'ID_GAMBAR_DRIVE_ANDA';
+            
+            // Mencoba mengekstrak ID dari URL sharing Google Drive standar
+            const regExp = /\/file\/d\/([a-zA-Z0-9_-]+)/;
+            const match = input.match(regExp);
+            if (match && match[1]) {
+                return match[1];
+            }
+            
+            // Mencoba mencocokkan parameter id= pada tipe URL drive alternatif
+            const queryRegExp = /[?&]id=([a-zA-Z0-9_-]+)/;
+            const queryMatch = input.match(queryRegExp);
+            if (queryMatch && queryMatch[1]) {
+                return queryMatch[1];
+            }
+
+            // Jika input hanyalah ID murni tanpa URL, bersihkan whitespace saja
+            return input.trim();
+        }
+
+        // Fungsi Generate Utama
+        function generatePrompt() {
+            // Referensi Inputan
+            const brandName = document.getElementById('brand-name').value.trim();
+            const nicheCategory = document.getElementById('niche-category').value.trim();
+            const brandDesc = document.getElementById('brand-description').value.trim();
+            const uniqueSelling = document.getElementById('unique-selling').value.trim();
+            const themeColor = document.getElementById('theme-color').value;
+            const visualStyle = document.getElementById('visual-style').value;
+            
+            // Kondisi Validasi Input Wajib
+            let isFormValid = true;
+            const requiredFields = ['brand-name', 'niche-category', 'brand-description', 'unique-selling'];
+            
+            requiredFields.forEach(fieldId => {
+                const inputElement = document.getElementById(fieldId);
+                const errorElement = document.getElementById('error-' + fieldId);
+                
+                if (!inputElement.value.trim()) {
+                    errorElement.style.display = 'block';
+                    inputElement.style.borderColor = '#ef4444';
+                    isFormValid = false;
+                } else {
+                    errorElement.style.display = 'none';
+                    inputElement.style.borderColor = 'var(--border)';
+                }
+            });
+
+            if (!isFormValid) {
+                // Focus ke input pertama yang kosong
+                for (let i = 0; i < requiredFields.length; i++) {
+                    const inputElement = document.getElementById(requiredFields[i]);
+                    if (!inputElement.value.trim()) {
+                        inputElement.focus();
+                        inputElement.classList.add('flash-highlight');
+                        setTimeout(() => inputElement.classList.remove('flash-highlight'), 1500);
+                        break;
+                    }
+                }
+                return;
+            }
+
+            // Membangun Komponen Elemen Opsional
+            const chkHero = document.getElementById('chk-hero').checked;
+            const driveIdRaw = document.getElementById('gdrive-id').value.trim();
+            const finalDriveId = extractGoogleDriveId(driveIdRaw);
+            const driveUrl = `https://lh3.googleusercontent.com/d/${finalDriveId}`;
+
+            const chkCountdown = document.getElementById('chk-countdown').checked;
+            const duration = document.getElementById('countdown-duration').value.trim() || '24 Jam';
+
+            const chkWa = document.getElementById('chk-wa').checked;
+            const waNumber = document.getElementById('wa-number').value.trim() || '628123456789';
+
+            const chkReviews = document.getElementById('chk-reviews').checked;
+            const chkFilter = document.getElementById('chk-filter').checked;
+
+            // Merangkai Teks Prompt yang Super Detail dan Profesional
+            let promptText = `Saya ingin kamu bertindak sebagai Frontend Developer senior, UI/UX Designer, dan expert programmer modern. Saya membutuhkan satu file HTML tunggal (Single-File Website) yang berisi struktur HTML5 semantik, CSS modern yang sangat estetik dan responsif, serta Vanilla JavaScript interaktif untuk membuat landing page e-commerce toko online saya dengan rincian di bawah ini:
+
+--- IDENTITAS TOKO ONLINE ---
+* Nama Toko / Brand: ${brandName}
+* Kategori / Niche Produk: ${nicheCategory}
+* Slogan & Deskripsi Utama: "${brandDesc}"
+* Nilai Plus & Keunggulan Toko: ${uniqueSelling}
+
+--- SPESIFIKASI VISUAL & DESAIN ---
+* Palet Warna Dominan: ${themeColor}
+* Gaya Visual Interface: ${visualStyle}
+Pastikan tata letak (layout) menggunakan sistem modern (CSS Grid & Flexbox), memiliki white space yang seimbang, sudut melengkung yang seragam (border-radius yang konsisten), transisi efek melayang (hover effect) yang halus pada setiap link/tombol, serta tipografi yang terbaca jelas di layar HP maupun laptop (Mobile-First responsive).
+
+--- INTEGRASI STRUKTUR & FITUR HALAMAN ---
+Website ini harus memiliki layout struktur satu halaman penuh yang memuat komponen berikut:
+
+1. HEADER & NAVIGASI: Logo kustom bertuliskan "${brandName}", Menu Navigasi interaktif, dan ikon Keranjang Belanja melayang dengan indikator jumlah barang (badge counter).
+`;
+
+            if (chkHero) {
+                promptText += `2. HERO BANNER UTAMA: Sediakan bagian visual pembuka yang megah dengan judul slogan utama, teks deskripsi toko, tombol Call to Action (Mulai Belanja), dan gambar banner latar belakang menggunakan URL langsung dari Google Drive berikut: ${driveUrl} (pastikan tag gambar <img> menggunakan link ini secara langsung).
+`;
+            } else {
+                promptText += `2. HERO SECTION: Bagian promosi utama di atas lipatan (above-the-fold) dengan slogan toko yang memukau, sub-deskripsi, tombol aksi cepat (CTA) "Belanja Sekarang" dengan transisi elegan, dan background dekoratif abstrak berbasis CSS modern.
+`;
+            }
+
+            promptText += `3. BAGIAN PRODUK (Daftar Katalog): Sediakan minimal 6 produk fiktif yang sangat relevan dengan niche kategori "${nicheCategory}". Setiap produk wajib memiliki: Nama produk yang estetik, deskripsi mini, badge harga normal vs harga coret (diskon), foto produk dummy, rating bintang, dan tombol interaktif "Tambah ke Keranjang".
+`;
+
+            if (chkFilter) {
+                promptText += `   - INTEGRASI FITUR FILTER KATEGORI: Sediakan tombol filter kategori/tag di atas daftar produk agar pengunjung bisa memfilter produk yang tampil secara instan tanpa memuat ulang halaman (interaksi murni menggunakan JS).
+`;
+            }
+
+            if (chkCountdown) {
+                promptText += `4. BANNER FLASH SALE (COUNTDOWN TIMER): Area promosi berbatas waktu dengan visual yang memikat. Tampilkan countdown timer yang berfungsi menghitung mundur secara akurat dengan durasi: "${duration}". Jika waktu habis, berikan efek visual teks "Promo Berakhir" atau reset otomatis.
+`;
+            }
+
+            promptText += `5. SISTEM KERANJANG BELANJA & CHEKOUT (Wajib): 
+   - Pengunjung bisa menambahkan produk ke dalam keranjang belanja.
+   - Keranjang Belanja tampil dalam bentuk modal (pop-up laci samping atau pop-up tengah) yang elegan secara visual.
+   - Di dalam keranjang, user dapat menambah, mengurangi jumlah, atau menghapus item, dan total tagihan belanja akan otomatis berubah secara real-time menggunakan JavaScript.
+   - Ketika menekan tombol "Checkout Sekarang", munculkan formulir pengisian data pembeli yang bersih (Nama Lengkap, Nomor HP/WhatsApp, Alamat Pengiriman Lengkap, dan Metode Ekspedisi).
+`;
+
+            if (chkWa) {
+                promptText += `6. CHECKOUT VIA WHATSAPP OTOMATIS: Setelah pembeli mengisi formulir pengiriman di atas dan menekan tombol akhir, arahkan pembeli langsung ke WhatsApp Web / Aplikasi WhatsApp ke nomor pengelola: "${waNumber}".
+   - Pesan yang terkirim harus diformat dengan sangat rapi, berisi: Detail barang belanjaan (Nama produk, jumlah, sub-total), total pembayaran keseluruhan, nama pemesan, nomor HP, alamat pengiriman, dan metode pengiriman yang dipilih. Gunakan karakter "%2A" untuk teks tebal dan "%0A" untuk ganti baris agar pesan WhatsApp terbaca profesional.
+`;
+            } else {
+                promptText += `6. SIMULASI SELESAI TRANSAKSI: Setelah tombol checkout ditekan, tampilkan pop-up / modal kustom berisi pesan sukses transaksional yang berterima kasih kepada pembeli dan detail ringkasan pesanan mereka (jangan gunakan native alert browser).
+`;
+            }
+
+            if (chkReviews) {
+                promptText += `7. REVIEW & TESTIMONI PELANGGAN: Seksi khusus yang menampilkan setidaknya 3 kartu testimoni pembeli dengan foto avatar, teks ulasan kepuasan, nama pelanggan, dan rating bintang lima untuk meningkatkan kepercayaan (social proof).
+`;
+            }
+
+            promptText += `8. FOOTER: Hak cipta toko "${brandName}", link media sosial, informasi singkat keunggulan toko ("${uniqueSelling}"), dan catatan footer yang rapi.
+
+--- SPESIFIKASI TEKNIKAL KODE ---
+- Satukan semua HTML, CSS, dan JavaScript interaktif di dalam SATU FILE tunggal saja (index.html). Jangan membuat file terpisah untuk style atau js.
+- Jangan menggunakan library CSS seperti Bootstrap atau Tailwind ataupun pustaka JavaScript eksternal seperti jQuery agar file ini dapat berjalan offline dengan kecepatan tinggi. Tulis murni menggunakan CSS modern kustom dan Vanilla JS.
+- Pastikan semua aset ikon menggunakan inline SVG agar mudah ditampilkan tanpa tergantung server gambar luar.
+- Berikan komentar di setiap bagian utama kode (Struktur HTML, Animasi/Transisi CSS, State Management JS) agar saya mudah mempelajarinya.
+
+Tolong hasilkan kode yang lengkap, fungsional, tanpa bagian kode yang sengaja disingkat, dipotong, atau disembunyikan menggunakan komentar placeholder seperti '// tambahkan bagian lain di sini...'. Saya membutuhkan kode yang siap pakai secara langsung!`;
+
+            // Tampilkan ke Box Output
+            const outputArea = document.getElementById('prompt-output');
+            outputArea.value = promptText;
+
+            // Beri visual highlight ke area output dan scroll ke sana di mobile layout
+            const workspace = document.getElementById('workspace-container');
+            workspace.classList.add('flash-highlight');
+            setTimeout(() => workspace.classList.remove('flash-highlight'), 1500);
+
+            if (window.innerWidth < 1024) {
+                workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Fungsi Menyalin Teks ke Clipboard
+        function copyPrompt() {
+            const outputArea = document.getElementById('prompt-output');
+            
+            if (!outputArea.value.trim()) {
+                // Tampilkan pesan error sementara jika kosong
+                showToast("Silakan isi form dan klik Generate terlebih dahulu!");
+                return;
+            }
+
+            outputArea.select();
+            outputArea.setSelectionRange(0, 99999); /* Untuk mobile device */
+
+            try {
+                // Sesuai instruksi sistem: mengutamakan document.execCommand untuk kompatibilitas iframe
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("Prompt sukses disalin ke clipboard!");
+                } else {
+                    showToast("Gagal menyalin teks secara otomatis.");
+                }
+            } catch (err) {
+                showToast("Terjadi kesalahan saat menyalin.");
+            }
+
+            // Batalkan seleksi teks visual agar rapi kembali
+            window.getSelection().removeAllRanges();
+        }
+
+        // Fungsi Toast Notification Kustom
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `<svg style="width:20px;height:20px" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z" /></svg> ${message}`;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
